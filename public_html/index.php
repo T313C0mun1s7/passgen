@@ -1,3 +1,7 @@
+<?php
+// Both initial loads and submissions can contain newly generated passwords.
+header('Cache-Control: no-store');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
