@@ -131,6 +131,24 @@ button {
     margin-bottom: 5px; /* Adds a small space below the button for better visual separation */
 }
 
+.password-space {
+    position: relative;
+    background-color: #e3f1ff;
+    border-radius: 3px;
+}
+
+.password-space::after {
+    content: "";
+    position: absolute;
+    bottom: 0.17em;
+    left: 2px;
+    right: 2px;
+    height: 0.16em;
+    border: solid #126399;
+    border-width: 0 2px 2px;
+    pointer-events: none;
+}
+
 .button-fixed-width {
     width: 100px; /* Adjust the width as needed */
     padding: 10px; /* Adjust the padding as needed */
