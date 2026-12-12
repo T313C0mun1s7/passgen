@@ -1,4 +1,31 @@
-/* style.css */
+@font-face {
+    font-family: 'Advent Pro';
+    font-weight: 500;
+    font-display: swap;
+    src: url('fonts/advent-pro-500.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Fira Code';
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/fira-code-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Gabarito;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/gabarito-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Gabarito;
+    font-weight: 700;
+    font-display: swap;
+    src: url('fonts/gabarito-700.woff2') format('woff2');
+}
+
 .container {
     max-width: 790px;
     margin: auto;
