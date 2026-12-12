@@ -1,6 +1,7 @@
 <?php
 // Both initial loads and submissions can contain newly generated passwords.
 header('Cache-Control: no-store');
+const MAX_PASSWORDS = 1000;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -54,8 +55,8 @@ header('Cache-Control: no-store');
             <input type="number" id="length" name="length" min="6" max="32" required value="16">
         </div>
         <div class="formgroup">
-            <label for="count">Number of Passwords: </label>
-            <input type="number" id="count" name="count" min="1" required value="10">
+            <label for="count">Number of Passwords (1–<?= MAX_PASSWORDS ?>): </label>
+            <input type="number" id="count" name="count" min="1" max="<?= MAX_PASSWORDS ?>" required value="10">
         </div>
         <div class="formgroup options">
             <label for="allow_letter_first">Allow letter for first character</label>
@@ -83,8 +84,8 @@ function generatePassword($length = 16, $count = 10, $allowLetterFirst = false, 
     if (!is_int($length) || $length < 6 || $length > 32) {
         throw new InvalidArgumentException('Password length must be an integer between 6 and 32.');
     }
-    if (!is_int($count) || $count < 1) {
-        throw new InvalidArgumentException('Count must be an integer greater than 0.');
+    if (!is_int($count) || $count < 1 || $count > MAX_PASSWORDS) {
+        throw new InvalidArgumentException('Password count is outside the allowed range.');
     }
 
     $passwords = [];
@@ -122,14 +123,14 @@ function generatePassword($length = 16, $count = 10, $allowLetterFirst = false, 
 $passwords = [];
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $length = intval($_POST['length'] ?? 0);
-        $count = intval($_POST['count'] ?? 0);
+        $length = filter_var($_POST['length'] ?? null, FILTER_VALIDATE_INT);
+        $count = filter_var($_POST['count'] ?? null, FILTER_VALIDATE_INT);
         $passwords = generatePassword($length, $count, $allowLetterFirst, $allowSpaces);
     } else {
         $passwords = generatePassword();
     }
 } catch (InvalidArgumentException $e) {
-    echo '<p role="alert">Error: Invalid input. Length must be between 6 and 32 and count must be at least 1.</p>';
+    echo '<p role="alert">Invalid input. Use whole numbers from 6 to 32 for length and 1 to ' . MAX_PASSWORDS . ' for count.</p>';
 } catch (Throwable $e) {
     // A failure anywhere in the batch must never trigger default or partial results.
     echo '<p role="alert">Unable to generate passwords securely. Please try again later.</p>';
