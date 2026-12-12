@@ -40,6 +40,7 @@
 
     <br>
 
+    <?php $allowLetterFirst = ($_POST['allow_letter_first'] ?? '') === '1'; ?>
     <form method="post">
         <div class="formgroup">
             <label for="length">Password Length (6-32): </label>
@@ -50,6 +51,11 @@
             <input type="number" id="count" name="count" min="1" required value="10">
         </div>
         <div class="formgroup">
+            <label for="allow_letter_first">Allow letter for first character</label>
+            <input type="checkbox" id="allow_letter_first" name="allow_letter_first" value="1"
+                   autocomplete="off"<?= $allowLetterFirst ? ' checked' : '' ?>>
+        </div>
+        <div class="formgroup">
             <button type="submit">Generate Passwords</button>
             <button type="button" onclick="window.location.href=window.location.href">Reset / Reload</button>
         </div>
@@ -57,7 +63,7 @@
 
 <?php
 
-function generatePassword($length = 12, $count = 1) {
+function generatePassword($length = 12, $count = 1, $allowLetterFirst = false) {
     if (!is_int($length) || $length < 6 || $length > 32) {
         throw new InvalidArgumentException('Password length must be an integer between 6 and 32.');
     }
@@ -84,7 +90,11 @@ function generatePassword($length = 12, $count = 1) {
             $password .= $allChars[mt_rand(0, strlen($allChars) - 1)];
         }
 
-        $password = str_shuffle($password);
+        // Every password already contains a digit and a symbol. Reshuffling
+        // keeps all four required character classes intact.
+        do {
+            $password = str_shuffle($password);
+        } while (!$allowLetterFirst && strpos($numbers . $symbols, $password[0]) === false);
         $passwords[] = $password;
     }
 
@@ -103,7 +113,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["length"]) && isset($_P
             throw new Exception("Invalid input. Length must be between 6 and 32 and count must be at least 1.");
         }
 
-        $passwords = generatePassword($length, $count);
+        $passwords = generatePassword($length, $count, $allowLetterFirst);
         $autoGenerate = false;
 
     } catch (Exception $e) {
@@ -113,7 +123,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["length"]) && isset($_P
 
 // If it's a GET request (initial page load), generate 10 passwords by default
 if ($autoGenerate) {
-    $passwords = generatePassword(16, 10); // Default length of 16 and count of 10
+    $passwords = generatePassword(16, 10, $allowLetterFirst);
 }
 
 if (!empty($passwords)) {
