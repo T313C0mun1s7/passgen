@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Password Generator</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -144,10 +144,12 @@ if ($autoGenerate) {
 }
 
 if (!empty($passwords)) {
-    echo "<h2>Generated Passwords:</h2><pre>";
+    echo "<h2>Generated Passwords:</h2><pre id='passwords'>";
     foreach ($passwords as $index => $password) {
         $escapedPassword = htmlspecialchars($password, ENT_QUOTES, 'UTF-8');
-        echo "<span class='password'>" . $escapedPassword . "</span>";
+        // Keep the actual ASCII space in the text. CSS draws the marker.
+        $displayPassword = str_replace(' ', '<span class="password-space"> </span>', $escapedPassword);
+        echo "<span class='password'>" . $displayPassword . "</span>";
         echo "<button class='button-fixed-width' onclick='copyToClipboard(this)'>Copy</button><br>";
     }
     echo "</pre>";
@@ -156,6 +158,19 @@ if (!empty($passwords)) {
 ?>
 
 <script>
+// Browsers can copy styled selections as HTML as well as plain text.
+document.addEventListener('copy', function(event) {
+    const selection = window.getSelection();
+    const results = document.getElementById('passwords');
+    if (!results || !selection || selection.isCollapsed || !event.clipboardData ||
+        event.target instanceof HTMLInputElement || !selection.containsNode(results, true)) {
+        return;
+    }
+
+    event.clipboardData.setData('text/plain', selection.toString());
+    event.preventDefault();
+});
+
 function copyToClipboard(btn) {
     var tempInput = document.createElement("input");
     tempInput.style = "position: absolute; left: -1000px; top: -1000px";
