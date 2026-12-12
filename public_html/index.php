@@ -11,7 +11,7 @@ const PASSWORD_SYMBOLS = '@#$%^&*-_=+:.?()<>';
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Password Generator</title>
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -145,7 +145,8 @@ if (!empty($passwords)) {
         // Keep the actual ASCII space in the text. CSS draws the marker.
         $displayPassword = str_replace(' ', '<span class="password-space"> </span>', $escapedPassword);
         echo "<span class='password-row'><span class='password'>" . $displayPassword . "</span>";
-        echo "<button class='button-fixed-width' onclick='copyToClipboard(this)'>Copy</button></span>";
+        echo "<button class='button-fixed-width' aria-live='polite' onclick='copyToClipboard(this)'>Copy</button>";
+        echo "<span class='copy-feedback' role='status'></span></span>";
     }
     echo "</pre>";
 }
@@ -166,19 +167,54 @@ document.addEventListener('copy', function(event) {
     event.preventDefault();
 });
 
-function copyToClipboard(btn) {
-    var tempInput = document.createElement("input");
-    tempInput.style = "position: absolute; left: -1000px; top: -1000px";
-    tempInput.value = btn.previousElementSibling.textContent.trim();
-    document.body.appendChild(tempInput);
-    tempInput.select();
-    document.execCommand("copy");
-    document.body.removeChild(tempInput);
+async function writePassword(text) {
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+    } catch {
+        // Some browsers restrict the async API but allow a user-initiated copy.
+    }
+
+    const input = document.createElement('input');
+    input.readOnly = true;
+    input.style.cssText = 'position: fixed; left: -1000px; top: 0';
+    input.value = text;
+    document.body.appendChild(input);
+    try {
+        input.select();
+        return document.execCommand('copy');
+    } catch {
+        return false;
+    } finally {
+        input.remove();
+    }
+}
+
+async function copyToClipboard(btn) {
+    if (btn.hasAttribute('aria-busy')) return;
+
+    const password = btn.previousElementSibling;
+    const feedback = btn.nextElementSibling;
+    clearTimeout(btn.resetTimer);
+    btn.textContent = 'Copy';
+    btn.classList.remove('green-button');
+    feedback.textContent = '';
+    btn.setAttribute('aria-busy', 'true');
+    const copied = await writePassword(password.textContent.trim());
+    btn.removeAttribute('aria-busy');
+    if (document.activeElement === document.body) btn.focus({preventScroll: true});
+
+    if (!copied) {
+        window.getSelection().selectAllChildren(password);
+        feedback.textContent = 'Copy failed. Select the password and copy it manually.';
+        return;
+    }
 
     btn.textContent = 'Copied!';
     btn.classList.add('green-button');
-
-    setTimeout(function() {
+    btn.resetTimer = setTimeout(function() {
         btn.textContent = 'Copy';
         btn.classList.remove('green-button');
     }, 2500);
