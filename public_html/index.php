@@ -94,7 +94,9 @@ function generatePassword($length = 16, $count = 10, $allowLetterFirst = false, 
     $symbols = PASSWORD_SYMBOLS;
     $visible = $lowerCase . $upperCase . $numbers . $symbols;
 
-    $pools = array_fill(0, $length, $allowSpaces ? $visible . ' ' : $visible);
+    // Two slots make a single ASCII space more likely while keeping it optional.
+    $interior = $allowSpaces ? $visible . str_repeat(' ', 2) : $visible;
+    $pools = array_fill(0, $length, $interior);
     $pools[0] = $allowLetterFirst ? $visible : $numbers . $symbols;
     $pools[$length - 1] = $visible;
 
@@ -104,7 +106,7 @@ function generatePassword($length = 16, $count = 10, $allowLetterFirst = false, 
             $password .= $pool[random_int(0, strlen($pool) - 1)];
         }
 
-        // Reject the whole draw so every valid password remains equally likely.
+        // Retry the whole draw to preserve the intended character weights.
         if (strpbrk($password, $lowerCase) === false ||
             strpbrk($password, $upperCase) === false ||
             strpbrk($password, $numbers) === false ||
