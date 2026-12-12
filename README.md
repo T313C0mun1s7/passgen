@@ -19,9 +19,9 @@ After each batch, the length and count fields return to 16 and 10. The checkboxe
 
 Use **Copy** beside a result or select the text and copy it yourself. Blue markers make spaces easier to spot. Both methods copy plain text and preserve each space as a single ASCII space (`U+0020`).
 
-![Passgen with spaces enabled, showing three illustrative results, blue space markers and individual Copy buttons](public_html/passgen-preview.png)
+![Passgen showing three 16-character examples with Copy buttons. A blue marker highlights a space in the second result.](public_html/passgen-preview.png)
 
-*The screenshot shows three examples written for this preview. Never use them as passwords.*
+*These examples are for illustration only. Never use them as passwords.*
 
 ## How generation works
 
