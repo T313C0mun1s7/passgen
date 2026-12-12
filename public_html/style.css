@@ -229,7 +229,18 @@ button {
     }
 }
 
-.green-button {
-    background-color: #4CAF50; /* Green background */
-    color: white; /* White text */
+.copy-feedback {
+    flex-basis: 100%;
+    font: 1rem Gabarito, sans-serif;
+    white-space: normal;
+    color: #932019;
+}
+
+.copy-feedback:empty {
+    display: none;
+}
+
+button.green-button {
+    background-color: #207338;
+    color: white;
 }
