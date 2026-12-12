@@ -54,6 +54,12 @@ div.formgroup {
     margin-bottom: 10px;
 }
 
+div.formgroup.options {
+    display: grid;
+    grid-template-columns: auto auto;
+    row-gap: 10px;
+}
+
 label {
     margin-right:15px;
 }

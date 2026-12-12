@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Password Generator</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -40,7 +40,10 @@
 
     <br>
 
-    <?php $allowLetterFirst = ($_POST['allow_letter_first'] ?? '') === '1'; ?>
+    <?php
+    $allowLetterFirst = ($_POST['allow_letter_first'] ?? '') === '1';
+    $allowSpaces = ($_POST['allow_spaces'] ?? '') === '1';
+    ?>
     <form method="post">
         <div class="formgroup">
             <label for="length">Password Length (6-32): </label>
@@ -50,10 +53,13 @@
             <label for="count">Number of Passwords: </label>
             <input type="number" id="count" name="count" min="1" required value="10">
         </div>
-        <div class="formgroup">
+        <div class="formgroup options">
             <label for="allow_letter_first">Allow letter for first character</label>
             <input type="checkbox" id="allow_letter_first" name="allow_letter_first" value="1"
                    autocomplete="off"<?= $allowLetterFirst ? ' checked' : '' ?>>
+            <label for="allow_spaces">Allow spaces in password</label>
+            <input type="checkbox" id="allow_spaces" name="allow_spaces" value="1"
+                   autocomplete="off"<?= $allowSpaces ? ' checked' : '' ?>>
         </div>
         <div class="formgroup">
             <button type="submit">Generate Passwords</button>
@@ -63,7 +69,13 @@
 
 <?php
 
-function generatePassword($length = 12, $count = 1, $allowLetterFirst = false) {
+function hasValidSpacePlacement($password) {
+    return $password[0] !== ' '
+        && $password[strlen($password) - 1] !== ' '
+        && strpos($password, '  ') === false;
+}
+
+function generatePassword($length = 12, $count = 1, $allowLetterFirst = false, $allowSpaces = false) {
     if (!is_int($length) || $length < 6 || $length > 32) {
         throw new InvalidArgumentException('Password length must be an integer between 6 and 32.');
     }
@@ -77,15 +89,15 @@ function generatePassword($length = 12, $count = 1, $allowLetterFirst = false) {
     $upperCase = "ABCDEFGHJKLMNPQRSTWXYZ";
     $numbers = "2345679";
     $symbols = "@#$%^&*-_=+:.?()+<>";
+    $allChars = $lowerCase . $upperCase . $numbers . $symbols . ($allowSpaces ? ' ' : '');
 
-    for ($i = 0; $i < $count; $i++) {
+    while (count($passwords) < $count) {
         $password = "";
         $password .= $lowerCase[mt_rand(0, strlen($lowerCase) - 1)];
         $password .= $upperCase[mt_rand(0, strlen($upperCase) - 1)];
         $password .= $numbers[mt_rand(0, strlen($numbers) - 1)];
         $password .= $symbols[mt_rand(0, strlen($symbols) - 1)];
 
-        $allChars = $lowerCase . $upperCase . $numbers . $symbols;
         while (strlen($password) < $length) {
             $password .= $allChars[mt_rand(0, strlen($allChars) - 1)];
         }
@@ -95,6 +107,11 @@ function generatePassword($length = 12, $count = 1, $allowLetterFirst = false) {
         do {
             $password = str_shuffle($password);
         } while (!$allowLetterFirst && strpos($numbers . $symbols, $password[0]) === false);
+
+        // Some draws contain too many spaces to separate by reshuffling alone.
+        if ($allowSpaces && !hasValidSpacePlacement($password)) {
+            continue;
+        }
         $passwords[] = $password;
     }
 
@@ -113,7 +130,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["length"]) && isset($_P
             throw new Exception("Invalid input. Length must be between 6 and 32 and count must be at least 1.");
         }
 
-        $passwords = generatePassword($length, $count, $allowLetterFirst);
+        $passwords = generatePassword($length, $count, $allowLetterFirst, $allowSpaces);
         $autoGenerate = false;
 
     } catch (Exception $e) {
@@ -123,7 +140,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["length"]) && isset($_P
 
 // If it's a GET request (initial page load), generate 10 passwords by default
 if ($autoGenerate) {
-    $passwords = generatePassword(16, 10, $allowLetterFirst);
+    $passwords = generatePassword(16, 10, $allowLetterFirst, $allowSpaces);
 }
 
 if (!empty($passwords)) {
