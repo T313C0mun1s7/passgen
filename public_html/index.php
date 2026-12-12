@@ -75,7 +75,7 @@ function hasValidSpacePlacement($password) {
         && strpos($password, '  ') === false;
 }
 
-function generatePassword($length = 12, $count = 1, $allowLetterFirst = false, $allowSpaces = false) {
+function generatePassword($length = 16, $count = 10, $allowLetterFirst = false, $allowSpaces = false) {
     if (!is_int($length) || $length < 6 || $length > 32) {
         throw new InvalidArgumentException('Password length must be an integer between 6 and 32.');
     }
@@ -88,28 +88,25 @@ function generatePassword($length = 12, $count = 1, $allowLetterFirst = false, $
     $lowerCase = "abcdefghjkmnpqrstwxyz";
     $upperCase = "ABCDEFGHJKLMNPQRSTWXYZ";
     $numbers = "2345679";
-    $symbols = "@#$%^&*-_=+:.?()+<>";
-    $allChars = $lowerCase . $upperCase . $numbers . $symbols . ($allowSpaces ? ' ' : '');
+    $symbols = '@#$%^&*-_=+:.?()<>';
+    $visible = $lowerCase . $upperCase . $numbers . $symbols;
+
+    $pools = array_fill(0, $length, $allowSpaces ? $visible . ' ' : $visible);
+    $pools[0] = $allowLetterFirst ? $visible : $numbers . $symbols;
+    $pools[$length - 1] = $visible;
 
     while (count($passwords) < $count) {
-        $password = "";
-        $password .= $lowerCase[mt_rand(0, strlen($lowerCase) - 1)];
-        $password .= $upperCase[mt_rand(0, strlen($upperCase) - 1)];
-        $password .= $numbers[mt_rand(0, strlen($numbers) - 1)];
-        $password .= $symbols[mt_rand(0, strlen($symbols) - 1)];
-
-        while (strlen($password) < $length) {
-            $password .= $allChars[mt_rand(0, strlen($allChars) - 1)];
+        $password = '';
+        foreach ($pools as $pool) {
+            $password .= $pool[random_int(0, strlen($pool) - 1)];
         }
 
-        // Every password already contains a digit and a symbol. Reshuffling
-        // keeps all four required character classes intact.
-        do {
-            $password = str_shuffle($password);
-        } while (!$allowLetterFirst && strpos($numbers . $symbols, $password[0]) === false);
-
-        // Some draws contain too many spaces to separate by reshuffling alone.
-        if ($allowSpaces && !hasValidSpacePlacement($password)) {
+        // Reject the whole draw so every valid password remains equally likely.
+        if (strpbrk($password, $lowerCase) === false ||
+            strpbrk($password, $upperCase) === false ||
+            strpbrk($password, $numbers) === false ||
+            strpbrk($password, $symbols) === false ||
+            !hasValidSpacePlacement($password)) {
             continue;
         }
         $passwords[] = $password;
@@ -118,29 +115,20 @@ function generatePassword($length = 12, $count = 1, $allowLetterFirst = false, $
     return $passwords;
 }
 
-// Auto-generate passwords on initial page load
-$autoGenerate = true;
-
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["length"]) && isset($_POST["count"])) {
-    try {
-        $length = intval($_POST["length"]);
-        $count = intval($_POST["count"]);
-
-        if ($length < 6 || $length > 32 || $count < 1) {
-            throw new Exception("Invalid input. Length must be between 6 and 32 and count must be at least 1.");
-        }
-
+$passwords = [];
+try {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $length = intval($_POST['length'] ?? 0);
+        $count = intval($_POST['count'] ?? 0);
         $passwords = generatePassword($length, $count, $allowLetterFirst, $allowSpaces);
-        $autoGenerate = false;
-
-    } catch (Exception $e) {
-        echo "<p>Error: " . $e->getMessage() . "</p>";
+    } else {
+        $passwords = generatePassword();
     }
-}
-
-// If it's a GET request (initial page load), generate 10 passwords by default
-if ($autoGenerate) {
-    $passwords = generatePassword(16, 10, $allowLetterFirst, $allowSpaces);
+} catch (InvalidArgumentException $e) {
+    echo '<p role="alert">Error: Invalid input. Length must be between 6 and 32 and count must be at least 1.</p>';
+} catch (Throwable $e) {
+    // A failure anywhere in the batch must never trigger default or partial results.
+    echo '<p role="alert">Unable to generate passwords securely. Please try again later.</p>';
 }
 
 if (!empty($passwords)) {
