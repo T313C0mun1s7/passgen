@@ -2,6 +2,7 @@
 // Both initial loads and submissions can contain newly generated passwords.
 header('Cache-Control: no-store');
 const MAX_PASSWORDS = 1000;
+const PASSWORD_SYMBOLS = '@#$%^&*-_=+:.?()<>';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -10,7 +11,7 @@ const MAX_PASSWORDS = 1000;
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Password Generator</title>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -33,7 +34,7 @@ const MAX_PASSWORDS = 1000;
         <li>At least one lowercase letter</li>
         <li>At least one symbol from the following set:
             <ul>
-                <li><code>@ # $ % ^ &amp; * - _ = + : . ? ( ) + &lt; &gt;</code></li>
+                <li><code><?= htmlspecialchars(implode(' ', str_split(PASSWORD_SYMBOLS)), ENT_QUOTES, 'UTF-8') ?></code></li>
             </ul>
         </li>
         <li>Excludes characters that can be easily confused:
@@ -91,9 +92,9 @@ function generatePassword($length = 16, $count = 10, $allowLetterFirst = false, 
     $passwords = [];
 
     $lowerCase = "abcdefghjkmnpqrstwxyz";
-    $upperCase = "ABCDEFGHJKLMNPQRSTWXYZ";
+    $upperCase = "ACDEFGHJKLMNPQRSTWXYZ";
     $numbers = "2345679";
-    $symbols = '@#$%^&*-_=+:.?()<>';
+    $symbols = PASSWORD_SYMBOLS;
     $visible = $lowerCase . $upperCase . $numbers . $symbols;
 
     $pools = array_fill(0, $length, $allowSpaces ? $visible . ' ' : $visible);
