@@ -10,7 +10,7 @@ const MAX_PASSWORDS = 1000;
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Password Generator</title>
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -51,11 +51,11 @@ const MAX_PASSWORDS = 1000;
     ?>
     <form method="post">
         <div class="formgroup">
-            <label for="length">Password Length (6-32): </label>
+            <label for="length">Password Length <span class="range">(6–32):</span></label>
             <input type="number" id="length" name="length" min="6" max="32" required value="16">
         </div>
         <div class="formgroup">
-            <label for="count">Number of Passwords (1–<?= MAX_PASSWORDS ?>): </label>
+            <label for="count">Number of Passwords <span class="range">(1–<?= MAX_PASSWORDS ?>):</span></label>
             <input type="number" id="count" name="count" min="1" max="<?= MAX_PASSWORDS ?>" required value="10">
         </div>
         <div class="formgroup options">
@@ -137,13 +137,14 @@ try {
 }
 
 if (!empty($passwords)) {
-    echo "<h2>Generated Passwords:</h2><pre id='passwords'>";
-    foreach ($passwords as $index => $password) {
+    $characters = strlen($passwords[0]);
+    echo "<h2>Generated Passwords:</h2><pre id='passwords' style='--characters: $characters'>";
+    foreach ($passwords as $password) {
         $escapedPassword = htmlspecialchars($password, ENT_QUOTES, 'UTF-8');
         // Keep the actual ASCII space in the text. CSS draws the marker.
         $displayPassword = str_replace(' ', '<span class="password-space"> </span>', $escapedPassword);
-        echo "<span class='password'>" . $displayPassword . "</span>";
-        echo "<button class='button-fixed-width' onclick='copyToClipboard(this)'>Copy</button><br>";
+        echo "<span class='password-row'><span class='password'>" . $displayPassword . "</span>";
+        echo "<button class='button-fixed-width' onclick='copyToClipboard(this)'>Copy</button></span>";
     }
     echo "</pre>";
 }
