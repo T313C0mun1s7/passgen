@@ -45,4 +45,4 @@ The original implementation was developed with help from ChatGPT and Phind. The 
 
 Passgen is released under the [Unlicense](LICENSE) and provided as is, without a commitment to ongoing support or maintenance.
 
-The bundled fonts have their own SIL Open Font License notices for [Advent Pro](public_html/fonts/advent-pro-OFL.txt), [Fira Code](public_html/fonts/fira-code-OFL.txt) and [Gabarito](public_html/fonts/gabarito-OFL.txt).
+The bundled fonts have their own SIL Open Font License notices for [Advent Pro](public_html/fonts/advent-pro-OFL.txt), [Gabarito](public_html/fonts/gabarito-OFL.txt) and [Monaspace Xenon](public_html/fonts/monaspace-xenon-OFL.txt).
