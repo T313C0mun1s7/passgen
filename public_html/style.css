@@ -6,10 +6,10 @@
 }
 
 @font-face {
-    font-family: 'Fira Code';
+    font-family: 'Monaspace Xenon';
     font-weight: 400;
     font-display: swap;
-    src: url('fonts/fira-code-400.woff2') format('woff2');
+    src: url('fonts/monaspace-xenon-400.woff2') format('woff2');
 }
 
 @font-face {
@@ -135,7 +135,7 @@ button:hover {
 }
 
 .password, code {
-    font-family: 'Fira Code', 'Courier New', monospace;
+    font-family: 'Monaspace Xenon', 'Courier New', monospace;
     /* Keep programming sequences such as -> readable as individual characters. */
     font-variant-ligatures: none;
     font-feature-settings: "calt" 0;

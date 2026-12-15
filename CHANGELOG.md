@@ -1,5 +1,9 @@
 # Passgen Changelog
 
+## December 15, 2026
+
+- Switched generated passwords and character examples to Monaspace Xenon.
+
 ## December 11–12, 2026
 
 ### Features
